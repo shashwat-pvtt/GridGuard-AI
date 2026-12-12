@@ -12,7 +12,81 @@ from backend.schemas.agent_investigation import (
     ForecastingAgentFindings,
 )
 from backend.schemas.agent_log import ExecutionStatus
-from backend.tools.grid_tools import run_forecasting_tool
+from backend.tools.grid_tools import (
+    DEFAULT_TX001_SCOPE_WARNING,
+    load_forecasting_evaluation_context,
+    run_forecasting_tool,
+)
+
+
+def _format_metric_summary(metrics: dict[str, Any]) -> str:
+    parts: list[str] = []
+    for key, label, unit in (
+        ("mae", "MAE", " kVA"),
+        ("rmse", "RMSE", " kVA"),
+        ("r2", "R2", ""),
+    ):
+        val = metrics.get(key)
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            parts.append(f"{label} {float(val):.4f}{unit}")
+    return ", ".join(parts)
+
+
+def build_forecasting_limitation_note(eval_ctx: dict[str, Any]) -> str:
+    """Build an accurate limitation note strictly from active evaluation metadata."""
+    xgb_metrics = eval_ctx.get("xgboost_test_metrics") or {}
+    base_metrics = eval_ctx.get("baseline_persistence_test_metrics") or {}
+    scope_warning = eval_ctx.get("scope_warning") or DEFAULT_TX001_SCOPE_WARNING
+    env_label = eval_ctx.get("training_environment") or "active"
+
+    xgb_str = _format_metric_summary(xgb_metrics)
+    base_str = _format_metric_summary(base_metrics)
+
+    underperforms = False
+    if (
+        isinstance(xgb_metrics.get("rmse"), (int, float))
+        and isinstance(base_metrics.get("rmse"), (int, float))
+        and xgb_metrics["rmse"] > base_metrics["rmse"]
+    ):
+        underperforms = True
+    if (
+        isinstance(xgb_metrics.get("mae"), (int, float))
+        and isinstance(base_metrics.get("mae"), (int, float))
+        and xgb_metrics["mae"] > base_metrics["mae"]
+    ):
+        underperforms = True
+    if (
+        isinstance(xgb_metrics.get("r2"), (int, float))
+        and isinstance(base_metrics.get("r2"), (int, float))
+        and xgb_metrics["r2"] < base_metrics["r2"]
+    ):
+        underperforms = True
+
+    if xgb_str and base_str:
+        comparison = f"XGBoost ({xgb_str}) vs persistence baseline ({base_str})"
+        if underperforms:
+            core_note = (
+                f"Model limitation ({env_label} evaluation): tx001_xgboost_forecaster underperformed "
+                f"the 1-step persistence baseline on the evaluation test set ({comparison}); "
+                "do not treat this forecast as validated field superiority."
+            )
+        else:
+            core_note = (
+                f"Evaluation context ({env_label} evaluation): {comparison}; "
+                "synthetic test evaluation does not guarantee field generalization."
+            )
+    elif xgb_str:
+        core_note = (
+            f"Evaluation context ({env_label} evaluation): XGBoost ({xgb_str}); "
+            "persistence baseline metrics are unavailable for comparison."
+        )
+    else:
+        core_note = (
+            "Evaluation metrics unavailable in active evaluation metadata; "
+            "do not assume validated forecasting accuracy."
+        )
+
+    return f"{core_note} {scope_warning}".strip()
 
 
 def run_forecasting_agent(
@@ -31,16 +105,11 @@ def run_forecasting_agent(
         "telemetry_rows": int(len(telemetry_df)),
     }
 
-    limitation_note = (
-        "Model limitation: tx001_xgboost_forecaster underperformed the 1-step persistence "
-        "baseline on the 288-row synthetic TX-001 test set (XGBoost RMSE 22.8966 kVA, R2 0.5546 vs "
-        "persistence RMSE 16.1157 kVA, R2 0.7794); do not treat this forecast as validated field superiority."
-    )
-
     try:
         tool_out = run_forecasting_tool(telemetry_df, rated_capacity_kva=rated_kva)
         pred = tool_out["prediction"]
         eval_ctx = tool_out.get("evaluation_context", {})
+        limitation_note = build_forecasting_limitation_note(eval_ctx)
 
         findings = ForecastingAgentFindings(
             status="SUCCESS",
@@ -74,10 +143,15 @@ def run_forecasting_agent(
         return findings, trace
     except Exception as exc:
         err_msg = sanitize_error_text(exc)
+        try:
+            fallback_eval_ctx = load_forecasting_evaluation_context()
+        except Exception:
+            fallback_eval_ctx = {"scope_warning": DEFAULT_TX001_SCOPE_WARNING}
         findings = ForecastingAgentFindings(
             status="FAILED",
             rated_capacity_kva=rated_kva,
-            model_limitations=limitation_note,
+            evaluation_context=fallback_eval_ctx,
+            model_limitations=build_forecasting_limitation_note(fallback_eval_ctx),
             error=err_msg,
         )
         completed_at = datetime.now(timezone.utc)

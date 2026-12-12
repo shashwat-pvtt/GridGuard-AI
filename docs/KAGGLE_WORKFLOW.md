@@ -53,3 +53,13 @@ Because Kaggle account authentication (`~/.kaggle/kaggle.json`) is not configure
    ```powershell
    .\.venv\Scripts\python.exe -m pytest -v
    ```
+
+---
+
+## Active Artifact Provenance & Compatibility
+
+- **Kaggle-trained `TX-001` forecasting model (`models/forecasting/tx001_xgboost_forecaster.json`):** Loaded and used at runtime by Phase 4 `forecasting_agent` (`XGBRegressor`, `trained_at_utc: 2026-12-12T18:28:03.686183+00:00`, `training_environment: "kaggle"`).
+- **Kaggle-trained Isolation Forest (`models/anomaly_detection/isolation_forest_model.joblib`):** Loaded and used at runtime by Phase 4 `anomaly_agent` (`IsolationForest`, `trained_at_utc: 2026-12-12T18:23:43.682885+00:00`, `training_environment: "kaggle"`).
+- **Household XGBoost (`models/forecasting/household_xgboost_forecaster.json`):** Currently an offline benchmark artifact imported from Kaggle (`training_environment: "kaggle"`), and is **not** loaded by Phase 4 agents (since household active power in kW is not distribution transformer loading in kVA).
+- **Transformer Health (`models/transformer_health/health_policy_metadata.json`):** Uses an abstention policy (`INSUFFICIENT_DGA_DATA`, `diagnosis_uncertain = true`) because adequate Dissolved Gas Analysis (DGA) data is unavailable.
+- **Scikit-learn Version Consideration:** The active Kaggle artifacts (`tx001_feature_scaler.joblib`, `anomaly_preprocessor.joblib`, `isolation_forest_model.joblib`, `household_feature_scaler.joblib`) were serialized in Kaggle using **`scikit-learn 1.6.1`**, whereas the current local `.venv` runs **`scikit-learn 1.10.0`**. Although these artifacts deserialized cleanly without warnings during verification, pickle/`joblib` compatibility across `scikit-learn` minor versions is **not guaranteed for future artifacts**; always re-validate every new Kaggle export with `ml_engine.import_kaggle_artifacts` or align `scikit-learn` versions before deployment.

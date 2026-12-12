@@ -93,21 +93,30 @@ def fetch_recent_telemetry_df(
     return df, rows
 
 
+DEFAULT_TX001_SCOPE_WARNING = (
+    "Trained on deterministic simulated TX-001 telemetry; not real field measurements."
+)
+
+
 def load_forecasting_evaluation_context(
     models_dir: Path = FORECASTING_MODELS_DIR,
 ) -> dict[str, Any]:
     """Load saved Phase 3 forecasting evaluation metrics for honest agent reporting."""
     eval_path = models_dir / "tx001_evaluation_results.json"
     if not eval_path.exists():
-        return {}
+        return {"scope_warning": DEFAULT_TX001_SCOPE_WARNING}
     data = json.loads(eval_path.read_text(encoding="utf-8"))
+    scope_warning = data.get("scope_warning")
+    if not isinstance(scope_warning, str) or not scope_warning.strip():
+        scope_warning = DEFAULT_TX001_SCOPE_WARNING
     return {
+        "training_environment": data.get("training_environment"),
         "split_sizes": data.get("split_sizes", {}),
         "baseline_persistence_test_metrics": data.get(
             "baseline_persistence_test_metrics", {}
         ),
         "xgboost_test_metrics": data.get("xgboost_test_metrics", {}),
-        "scope_warning": data.get("scope_warning"),
+        "scope_warning": scope_warning,
     }
 
 

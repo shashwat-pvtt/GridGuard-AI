@@ -7,7 +7,10 @@ import pytest
 
 from backend.agents import llm as llm_module
 from backend.agents.anomaly_agent import run_anomaly_agent
-from backend.agents.forecasting_agent import run_forecasting_agent
+from backend.agents.forecasting_agent import (
+    build_forecasting_limitation_note,
+    run_forecasting_agent,
+)
 from backend.agents.health_agent import run_health_agent
 from backend.agents.investigation_agent import determine_risk_priority
 from backend.agents.orchestrator import (
@@ -23,7 +26,12 @@ from backend.schemas.agent_investigation import (
 )
 from backend.schemas.agent_log import ExecutionStatus
 from backend.schemas.investigation import InvestigationPriority, InvestigationStatus
-from backend.tools.grid_tools import fetch_recent_telemetry_df, fetch_transformer_context
+from backend.tools.grid_tools import (
+    DEFAULT_TX001_SCOPE_WARNING,
+    fetch_recent_telemetry_df,
+    fetch_transformer_context,
+    load_forecasting_evaluation_context,
+)
 
 
 class _FakeGeminiLLM:
@@ -111,7 +119,11 @@ def test_specialist_agents_and_deterministic_priority(db_session):
     assert f_findings.status == "SUCCESS"
     assert f_findings.predicted_load_kva is not None
     assert f_findings.rated_capacity_kva == 500.0
+    assert f_findings.training_environment == "kaggle"
+    assert f_findings.evaluation_context.get("scope_warning") == DEFAULT_TX001_SCOPE_WARNING
     assert "underperformed the 1-step persistence" in f_findings.model_limitations
+    assert "20.8522 kVA" in f_findings.model_limitations
+    assert DEFAULT_TX001_SCOPE_WARNING in f_findings.model_limitations
     assert f_trace.execution_status == ExecutionStatus.SUCCESS
 
     a_findings, a_trace = run_anomaly_agent(
@@ -277,6 +289,9 @@ def test_fastapi_v1_agent_endpoints_and_persistence(client, monkeypatch):
     assert created["risk_priority"] == "CRITICAL"
     assert created["diagnosis_uncertain"] is True
     assert created["forecasting_findings"]["status"] == "SUCCESS"
+    assert created["forecasting_findings"]["evaluation_context"]["scope_warning"] == DEFAULT_TX001_SCOPE_WARNING
+    assert DEFAULT_TX001_SCOPE_WARNING in created["forecasting_findings"]["model_limitations"]
+    assert DEFAULT_TX001_SCOPE_WARNING in created["confidence_uncertainty_explanation"]
     assert created["anomaly_findings"]["anomaly_detected"] is True
     assert created["transformer_health_findings"]["status"] == "INSUFFICIENT_DGA_DATA"
     assert len(created["agent_execution_logs"]) >= 6
@@ -317,3 +332,33 @@ def test_fastapi_v1_agent_endpoints_and_persistence(client, monkeypatch):
         ).status_code
         == 422
     )
+
+
+def test_dynamic_evaluation_metrics_scope_warning_and_missing_fields(tmp_path):
+    # Custom evaluation file without scope_warning -> fallback applied, dynamic metrics used
+    eval_file = tmp_path / "tx001_evaluation_results.json"
+    eval_file.write_text(
+        json.dumps(
+            {
+                "training_environment": "kaggle",
+                "baseline_persistence_test_metrics": {"mae": 5.0, "rmse": 10.0, "r2": 0.85},
+                "xgboost_test_metrics": {"mae": 9.5, "rmse": 14.25, "r2": 0.71},
+            }
+        ),
+        encoding="utf-8",
+    )
+    ctx = load_forecasting_evaluation_context(models_dir=tmp_path)
+    assert ctx["scope_warning"] == DEFAULT_TX001_SCOPE_WARNING
+
+    note = build_forecasting_limitation_note(ctx)
+    assert "14.2500 kVA" in note
+    assert "10.0000 kVA" in note
+    assert "underperformed the 1-step persistence" in note
+    assert DEFAULT_TX001_SCOPE_WARNING in note
+
+    # Missing evaluation file / empty metrics -> handled gracefully without inventing values
+    empty_ctx = load_forecasting_evaluation_context(models_dir=tmp_path / "missing_dir")
+    assert empty_ctx["scope_warning"] == DEFAULT_TX001_SCOPE_WARNING
+    empty_note = build_forecasting_limitation_note(empty_ctx)
+    assert "Evaluation metrics unavailable" in empty_note
+    assert DEFAULT_TX001_SCOPE_WARNING in empty_note

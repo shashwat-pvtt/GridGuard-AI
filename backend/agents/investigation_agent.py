@@ -169,8 +169,11 @@ def _deterministic_synthesis(
             "Internal transformer fault diagnosis remains uncertain because DGA oil measurements are unavailable."
         )
     if forecasting is not None and forecasting.status == "SUCCESS":
+        scope_warn = forecasting.evaluation_context.get("scope_warning")
         uncertainty_notes.append(
-            "TX-001 XGBoost forecaster underperformed the persistence baseline on the 288-row synthetic test set."
+            f"TX-001 forecasting scope: {scope_warn}"
+            if scope_warn
+            else "TX-001 XGBoost forecaster was evaluated on synthetic telemetry."
         )
     if missing_data:
         uncertainty_notes.append(f"Missing evidence items: {len(missing_data)}.")
@@ -288,6 +291,11 @@ def run_investigation_agent(
                 f"{uncertainty_explanation} Gemini synthesis unavailable ({llm_error_note}); "
                 "deterministic evidence synthesis used."
             ).strip()
+
+    if forecasting is not None and forecasting.status == "SUCCESS":
+        scope_warn = forecasting.evaluation_context.get("scope_warning")
+        if isinstance(scope_warn, str) and scope_warn.strip() and scope_warn not in uncertainty_explanation:
+            uncertainty_explanation = f"{uncertainty_explanation} {scope_warn}".strip()
 
     completed_at = datetime.now(timezone.utc)
     trace = AgentExecutionTrace(

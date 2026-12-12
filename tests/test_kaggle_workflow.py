@@ -102,16 +102,22 @@ def test_kaggle_notebooks_execute_export_and_integrate(tmp_path, monkeypatch):
     target_forecast = tmp_path / "installed_models" / "forecasting"
     target_anomaly = tmp_path / "installed_models" / "anomaly_detection"
     target_plots = tmp_path / "installed_plots"
+    summary_path = tmp_path / "installed_models" / "phase3_training_summary.json"
 
     import_res = import_kaggle_artifacts(
         [forecast_zip, anomaly_zip],
         forecasting_dir=target_forecast,
         anomaly_dir=target_anomaly,
         plots_dir=target_plots,
+        summary_output_path=summary_path,
         verify_db_inference=False,
     )
     assert import_res["forecasting_imported"] is True
     assert import_res["anomaly_imported"] is True
+    assert summary_path.exists()
+    summary_data = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary_data["summary_type"] == "active_model_provenance"
+    assert summary_data["models"]["household_forecasting"]["active_in_phase4"] is False
     assert "tx001_xgboost_forecaster.json" in import_res["files_copied"]["forecasting"]
     assert "isolation_forest_model.joblib" in import_res["files_copied"]["anomaly_detection"]
 

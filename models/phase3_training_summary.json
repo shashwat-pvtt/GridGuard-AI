@@ -1,382 +1,360 @@
 {
-  "tx001_forecasting": {
-    "model_name": "tx001_xgboost_forecaster",
-    "model_version": "1.0.0",
-    "algorithm": "XGBRegressor",
-    "asset_code": "TX-001",
-    "transformer_id": 1,
-    "rated_capacity_kva": 500.0,
-    "data_source": "PostgreSQL telemetry (source_type=SIMULATED, source_name=gridguard_simulator)",
-    "scope_warning": "Trained on deterministic simulated TX-001 telemetry; not real field measurements.",
-    "seed": 42,
-    "trained_at_utc": "2026-12-12T17:52:44.760859+00:00",
-    "split_sizes": {
-      "train": 197,
-      "validation": 42,
-      "test": 43
-    },
-    "best_hyperparameters": {
-      "n_estimators": 250,
-      "max_depth": 5,
-      "learning_rate": 0.04,
-      "subsample": 0.9,
-      "colsample_bytree": 1.0
-    },
-    "tuning_trials": [
-      {
-        "params": {
+  "summary_type": "active_model_provenance",
+  "generated_at_utc": "2026-12-12T20:54:11.551146+00:00",
+  "models": {
+    "tx001_forecasting": {
+      "active_in_phase4": true,
+      "metadata": {
+        "model_name": "tx001_xgboost_forecaster",
+        "model_version": "1.0.0",
+        "algorithm": "XGBRegressor",
+        "training_environment": "kaggle",
+        "kaggle_notebook": "01_xgboost_load_forecasting.ipynb",
+        "xgboost_version": "3.4.1",
+        "scikit_learn_version": "1.6.1",
+        "asset_code": "TX-001",
+        "transformer_id": 1,
+        "rated_capacity_kva": 500.0,
+        "feature_columns": [
+          "load_kva_lag_1",
+          "load_kva_lag_2",
+          "load_kva_lag_3",
+          "load_kva_lag_6",
+          "load_kva_diff_1",
+          "voltage_pu_lag_1",
+          "current_a_lag_1",
+          "temperature_c_lag_1",
+          "frequency_hz_lag_1",
+          "load_kva_roll_mean_3",
+          "load_kva_roll_std_3",
+          "load_kva_roll_mean_6",
+          "load_kva_roll_std_6"
+        ],
+        "target_column": "load_kva",
+        "best_hyperparameters": {
           "n_estimators": 150,
           "max_depth": 3,
           "learning_rate": 0.05,
           "subsample": 0.85,
           "colsample_bytree": 0.9
         },
-        "val_metrics": {
-          "mae": 16.307953,
-          "rmse": 22.358081,
-          "r2": 0.756433
-        }
+        "trained_at_utc": "2026-12-12T18:28:03.686183+00:00"
       },
-      {
-        "params": {
-          "n_estimators": 200,
-          "max_depth": 4,
+      "evaluation": {
+        "model_name": "tx001_xgboost_forecaster",
+        "training_environment": "kaggle",
+        "split_sizes": {
+          "train": 197,
+          "validation": 42,
+          "test": 43
+        },
+        "best_hyperparameters": {
+          "n_estimators": 150,
+          "max_depth": 3,
           "learning_rate": 0.05,
-          "subsample": 0.9,
+          "subsample": 0.85,
           "colsample_bytree": 0.9
         },
-        "val_metrics": {
-          "mae": 16.316426,
-          "rmse": 22.183292,
-          "r2": 0.760226
-        }
-      },
-      {
-        "params": {
-          "n_estimators": 250,
-          "max_depth": 5,
-          "learning_rate": 0.04,
-          "subsample": 0.9,
-          "colsample_bytree": 1.0
+        "tuning_trials": [
+          {
+            "params": {
+              "n_estimators": 150,
+              "max_depth": 3,
+              "learning_rate": 0.05,
+              "subsample": 0.85,
+              "colsample_bytree": 0.9
+            },
+            "val_metrics": {
+              "mae": 13.271885,
+              "rmse": 20.248791,
+              "r2": 0.800222
+            }
+          },
+          {
+            "params": {
+              "n_estimators": 200,
+              "max_depth": 4,
+              "learning_rate": 0.05,
+              "subsample": 0.9,
+              "colsample_bytree": 0.9
+            },
+            "val_metrics": {
+              "mae": 14.641879,
+              "rmse": 20.997332,
+              "r2": 0.785178
+            }
+          },
+          {
+            "params": {
+              "n_estimators": 250,
+              "max_depth": 5,
+              "learning_rate": 0.04,
+              "subsample": 0.9,
+              "colsample_bytree": 1.0
+            },
+            "val_metrics": {
+              "mae": 13.920628,
+              "rmse": 20.818445,
+              "r2": 0.788823
+            }
+          }
+        ],
+        "baseline_persistence_test_metrics": {
+          "mae": 6.397372,
+          "rmse": 16.115713,
+          "r2": 0.779367
         },
-        "val_metrics": {
-          "mae": 14.887092,
-          "rmse": 21.424768,
-          "r2": 0.776343
+        "xgboost_test_metrics": {
+          "mae": 13.368687,
+          "rmse": 20.852196,
+          "r2": 0.630619
         }
       }
-    ],
-    "baseline_persistence_test_metrics": {
-      "mae": 6.397372,
-      "rmse": 16.115713,
-      "r2": 0.779367
     },
-    "xgboost_test_metrics": {
-      "mae": 15.518985,
-      "rmse": 23.057963,
-      "r2": 0.548339
-    },
-    "error_analysis": {
-      "mean_residual_kva": 11.216654,
-      "std_residual_kva": 20.145876,
-      "max_abs_error_kva": 83.452155
-    },
-    "artifacts": {
-      "model_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\forecasting\\tx001_xgboost_forecaster.json",
-      "scaler_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\forecasting\\tx001_feature_scaler.joblib",
-      "feature_config_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\forecasting\\tx001_feature_config.json",
-      "actual_vs_predicted_plot": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\docs\\plots\\tx001_actual_vs_predicted.png",
-      "residual_distribution_plot": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\docs\\plots\\tx001_residual_distribution.png",
-      "forecast_comparison_plot": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\docs\\plots\\tx001_forecast_comparison.png"
-    }
-  },
-  "household_forecasting": {
-    "model_name": "household_xgboost_forecaster",
-    "model_version": "1.0.0",
-    "algorithm": "XGBRegressor",
-    "data_source": "UCI Individual Household Electric Power Consumption (processed features)",
-    "scope_warning": "Household electricity consumption in kW; not measured distribution transformer loading.",
-    "seed": 42,
-    "trained_at_utc": "2026-12-12T17:53:38.374017+00:00",
-    "split_sizes": {
-      "train": 1434066,
-      "validation": 307300,
-      "test": 307301
-    },
-    "split_ranges": {
-      "train": [
-        "2006-12-17T17:25:00",
-        "2009-09-14T00:02:00"
-      ],
-      "validation": [
-        "2009-09-14T00:03:00",
-        "2010-04-18T21:38:00"
-      ],
-      "test": [
-        "2010-04-18T21:39:00",
-        "2010-11-26T21:02:00"
-      ]
-    },
-    "best_hyperparameters": {
-      "n_estimators": 300,
-      "max_depth": 6,
-      "learning_rate": 0.08,
-      "subsample": 0.9,
-      "colsample_bytree": 0.9
-    },
-    "tuning_trials": [
-      {
-        "params": {
-          "n_estimators": 200,
-          "max_depth": 4,
-          "learning_rate": 0.08,
-          "subsample": 0.85,
-          "colsample_bytree": 0.9
-        },
-        "val_metrics": {
-          "mae": 0.092946,
-          "rmse": 0.243159,
-          "r2": 0.946786
-        }
-      },
-      {
-        "params": {
-          "n_estimators": 250,
-          "max_depth": 6,
-          "learning_rate": 0.05,
-          "subsample": 0.85,
-          "colsample_bytree": 0.9
-        },
-        "val_metrics": {
-          "mae": 0.091744,
-          "rmse": 0.240435,
-          "r2": 0.947971
-        }
-      },
-      {
-        "params": {
+    "household_forecasting": {
+      "active_in_phase4": false,
+      "usage_note": "Offline benchmark artifact only; not loaded by Phase 4 agents.",
+      "metadata": {
+        "model_name": "household_xgboost_forecaster",
+        "model_version": "1.0.0",
+        "algorithm": "XGBRegressor",
+        "training_environment": "kaggle",
+        "kaggle_notebook": "01_xgboost_load_forecasting.ipynb",
+        "xgboost_version": "3.4.1",
+        "scikit_learn_version": "1.6.1",
+        "feature_columns": [
+          "hour",
+          "day",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "global_active_power_lag_1",
+          "voltage_lag_1",
+          "global_active_power_lag_15",
+          "voltage_lag_15",
+          "global_active_power_lag_60",
+          "voltage_lag_60",
+          "global_active_power_lag_1440",
+          "voltage_lag_1440",
+          "global_active_power_roll_mean_15",
+          "global_active_power_roll_std_15",
+          "global_active_power_roll_mean_60",
+          "global_active_power_roll_std_60",
+          "apparent_power_lag_1",
+          "power_factor_lag_1",
+          "sub_metering_total_lag_1"
+        ],
+        "target_column": "Global_active_power",
+        "best_hyperparameters": {
           "n_estimators": 300,
           "max_depth": 6,
           "learning_rate": 0.08,
           "subsample": 0.9,
           "colsample_bytree": 0.9
         },
-        "val_metrics": {
-          "mae": 0.092078,
-          "rmse": 0.239504,
-          "r2": 0.948374
+        "trained_at_utc": "2026-12-12T18:29:02.874289+00:00"
+      },
+      "evaluation": {
+        "model_name": "household_xgboost_forecaster",
+        "training_environment": "kaggle",
+        "split_sizes": {
+          "train": 1434066,
+          "validation": 307300,
+          "test": 307301
+        },
+        "best_hyperparameters": {
+          "n_estimators": 300,
+          "max_depth": 6,
+          "learning_rate": 0.08,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9
+        },
+        "tuning_trials": [
+          {
+            "params": {
+              "n_estimators": 200,
+              "max_depth": 4,
+              "learning_rate": 0.08,
+              "subsample": 0.85,
+              "colsample_bytree": 0.9
+            },
+            "val_metrics": {
+              "mae": 0.093018,
+              "rmse": 0.243553,
+              "r2": 0.946613
+            }
+          },
+          {
+            "params": {
+              "n_estimators": 250,
+              "max_depth": 6,
+              "learning_rate": 0.05,
+              "subsample": 0.85,
+              "colsample_bytree": 0.9
+            },
+            "val_metrics": {
+              "mae": 0.091593,
+              "rmse": 0.240222,
+              "r2": 0.948064
+            }
+          },
+          {
+            "params": {
+              "n_estimators": 300,
+              "max_depth": 6,
+              "learning_rate": 0.08,
+              "subsample": 0.9,
+              "colsample_bytree": 0.9
+            },
+            "val_metrics": {
+              "mae": 0.092507,
+              "rmse": 0.239723,
+              "r2": 0.948279
+            }
+          }
+        ],
+        "baseline_persistence_test_metrics": {
+          "mae": 0.072135,
+          "rmse": 0.220903,
+          "r2": 0.934286
+        },
+        "xgboost_test_metrics": {
+          "mae": 0.079041,
+          "rmse": 0.207284,
+          "r2": 0.942139
         }
       }
-    ],
-    "baseline_persistence_test_metrics": {
-      "mae": 0.072135,
-      "rmse": 0.220903,
-      "r2": 0.934286
     },
-    "xgboost_test_metrics": {
-      "mae": 0.078967,
-      "rmse": 0.207356,
-      "r2": 0.942099
-    },
-    "error_analysis": {
-      "mean_residual_kw": -0.003116,
-      "std_residual_kw": 0.207333,
-      "p95_abs_error_kw": 0.382138,
-      "max_abs_error_kw": 3.670913
-    },
-    "artifacts": {
-      "model_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\forecasting\\household_xgboost_forecaster.json",
-      "scaler_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\forecasting\\household_feature_scaler.joblib",
-      "feature_config_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\forecasting\\household_feature_config.json",
-      "actual_vs_predicted_plot": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\docs\\plots\\household_actual_vs_predicted.png",
-      "residual_distribution_plot": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\docs\\plots\\household_residual_distribution.png",
-      "forecast_comparison_plot": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\docs\\plots\\household_forecast_comparison.png"
-    }
-  },
-  "anomaly_detection": {
-    "model_name": "tx001_isolation_forest",
-    "model_version": "1.0.0",
-    "algorithm": "IsolationForest",
-    "asset_code": "TX-001",
-    "transformer_id": 1,
-    "rated_capacity_kva": 500.0,
-    "seed": 42,
-    "trained_at_utc": "2026-12-12T17:53:39.559817+00:00",
-    "training_strategy": "Fitted strictly on chronological NORMAL baseline subset (no test leakage); contamination selected on held-out normal validation subset.",
-    "split_sizes": {
-      "train_normal": 55,
-      "val_normal": 13,
-      "eval_total": 220,
-      "eval_binary_normal_vs_clear_anomaly": 134
-    },
-    "chosen_contamination": 0.01,
-    "contamination_tuning": [
-      {
-        "contamination": 0.01,
-        "val_normal_count": 13,
-        "val_false_positives": 1,
-        "val_false_positive_rate": 0.0769
-      },
-      {
-        "contamination": 0.02,
-        "val_normal_count": 13,
-        "val_false_positives": 1,
-        "val_false_positive_rate": 0.0769
-      },
-      {
-        "contamination": 0.03,
-        "val_normal_count": 13,
-        "val_false_positives": 1,
-        "val_false_positive_rate": 0.0769
-      },
-      {
-        "contamination": 0.05,
-        "val_normal_count": 13,
-        "val_false_positives": 1,
-        "val_false_positive_rate": 0.0769
-      }
-    ],
-    "binary_evaluation_normal_vs_anomaly": {
-      "precision": 0.99115,
-      "recall": 0.965517,
-      "f1_score": 0.978166,
-      "confusion_matrix": {
-        "labels": [
-          "normal (0)",
-          "anomalous (1)"
-        ],
-        "matrix": [
-          [
-            17,
-            1
-          ],
-          [
-            4,
-            112
-          ]
-        ],
-        "tn": 17,
-        "fp": 1,
-        "fn": 4,
-        "tp": 112
-      },
-      "false_positives": 1,
-      "false_negatives": 4,
-      "support_normal": 18,
-      "support_anomalous": 116
-    },
-    "scenario_level_analysis": {
-      "COMBINED_OVERLOAD_AND_VOLTAGE_ANOMALY": {
-        "total_eval_rows": 37,
-        "flagged_anomalies": 37,
-        "flagged_rate_pct": 100.0,
-        "mean_decision_score": -0.060481,
-        "mean_load_percentage": 105.11,
-        "min_voltage_pu": 0.9242
-      },
-      "GRADUAL_LOAD_INCREASE": {
-        "total_eval_rows": 43,
-        "flagged_anomalies": 37,
-        "flagged_rate_pct": 86.05,
-        "mean_decision_score": -0.035654,
-        "mean_load_percentage": 90.93,
-        "min_voltage_pu": 0.9893
-      },
-      "NORMAL": {
-        "total_eval_rows": 18,
-        "flagged_anomalies": 1,
-        "flagged_rate_pct": 5.56,
-        "mean_decision_score": 0.092719,
-        "mean_load_percentage": 84.11,
-        "min_voltage_pu": 0.9923
-      },
-      "OVERLOAD": {
-        "total_eval_rows": 43,
-        "flagged_anomalies": 43,
-        "flagged_rate_pct": 100.0,
-        "mean_decision_score": -0.066376,
-        "mean_load_percentage": 104.91,
-        "min_voltage_pu": 0.975
-      },
-      "PEAK_LOAD": {
-        "total_eval_rows": 43,
-        "flagged_anomalies": 43,
-        "flagged_rate_pct": 100.0,
-        "mean_decision_score": -0.061297,
-        "mean_load_percentage": 97.92,
-        "min_voltage_pu": 0.9803
-      },
-      "VOLTAGE_ANOMALY": {
-        "total_eval_rows": 36,
-        "flagged_anomalies": 32,
-        "flagged_rate_pct": 88.89,
-        "mean_decision_score": -0.031051,
-        "mean_load_percentage": 85.06,
-        "min_voltage_pu": 0.9209
-      }
-    },
-    "important_diagnostic_caveat": "Isolation Forest identifies statistical outliers relative to normal operating telemetry. It does not diagnose physical fault root causes, and metrics on 288 synthetic rows do not prove real-world field generalization.",
-    "artifacts": {
-      "model_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\anomaly_detection\\isolation_forest_model.joblib",
-      "preprocessor_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\anomaly_detection\\anomaly_preprocessor.joblib",
-      "feature_config_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\anomaly_detection\\anomaly_feature_config.json",
-      "threshold_config_path": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\models\\anomaly_detection\\anomaly_threshold_config.json",
-      "confusion_matrix_plot": "C:\\Users\\shash\\OneDrive\\Desktop\\Agent Stack 48\\GridGuard-AI\\docs\\plots\\anomaly_confusion_matrix.png"
-    }
-  },
-  "transformer_health": {
-    "model_name": "transformer_health_dga_evidence",
-    "model_version": "1.0.0",
-    "training_status": "ABSTAINED_INSUFFICIENT_DGA_DATA",
-    "classification_justified": false,
-    "default_health_status": "INSUFFICIENT_DGA_DATA",
-    "default_diagnosis_uncertain": true,
-    "required_dga_gases": [
-      "h2_ppm",
-      "ch4_ppm",
-      "c2h4_ppm",
-      "c2h6_ppm",
-      "c2h2_ppm"
-    ],
-    "evaluated_at_utc": "2026-12-12T17:53:39.565383+00:00",
-    "notes": "Per responsible infrastructure monitoring policy, no DGA fault classifier was trained. Available open DGA datasets lack asset-aligned telemetry and/or sufficient sample size (n=25 in Mendeley), and TX-001 has no dissolved gas sensor or oil-lab measurements. Inference must abstain and return diagnosis_uncertain=true."
-  },
-  "sample_unified_inference": {
-    "transformer_id": 1,
-    "asset_code": "TX-001",
-    "prediction_timestamp_utc": "2026-12-12T17:53:39.769345+00:00",
-    "forecast": {
-      "predicted_load_kva": 491.316,
-      "rated_capacity_kva": 500.0,
-      "loading_percentage": 98.26,
-      "overload_predicted": false
-    },
-    "anomaly": {
-      "anomaly_detected": true,
-      "anomaly_score": -0.058334,
-      "detected_conditions": [
-        "OVERLOAD",
-        "UNDERVOLTAGE"
-      ]
-    },
-    "health_assessment": {
-      "status": "INSUFFICIENT_DGA_DATA",
-      "diagnosis_uncertain": true,
-      "reason": "No dissolved gas analysis (DGA) oil measurements are available for this transformer; fault classification is withheld."
-    },
-    "models": {
-      "forecasting": {
-        "algorithm": "XGBRegressor",
-        "model_name": "tx001_xgboost_forecaster",
-        "model_version": "1.0.0"
-      },
-      "anomaly_detection": {
-        "algorithm": "IsolationForest",
+    "anomaly_detection": {
+      "active_in_phase4": true,
+      "metadata": {
         "model_name": "tx001_isolation_forest",
-        "model_version": "1.0.0"
+        "model_version": "1.0.0",
+        "algorithm": "IsolationForest",
+        "training_environment": "kaggle",
+        "kaggle_notebook": "02_isolation_forest_anomaly_detection.ipynb",
+        "scikit_learn_version": "1.6.1",
+        "asset_code": "TX-001",
+        "transformer_id": 1,
+        "rated_capacity_kva": 500.0,
+        "feature_columns": [
+          "load_kva",
+          "voltage_pu",
+          "current_a",
+          "temperature_c",
+          "frequency_hz",
+          "load_percentage",
+          "voltage_deviation_pu",
+          "frequency_deviation_hz"
+        ],
+        "chosen_contamination": 0.01,
+        "trained_at_utc": "2026-12-12T18:23:43.682885+00:00"
       },
-      "transformer_health": {
-        "status": "INSUFFICIENT_DGA_DATA"
+      "evaluation": {
+        "model_name": "tx001_isolation_forest",
+        "training_environment": "kaggle",
+        "chosen_contamination": 0.01,
+        "contamination_tuning": [
+          {
+            "contamination": 0.01,
+            "val_fp": 1,
+            "val_fpr": 0.0769
+          },
+          {
+            "contamination": 0.02,
+            "val_fp": 1,
+            "val_fpr": 0.0769
+          },
+          {
+            "contamination": 0.03,
+            "val_fp": 1,
+            "val_fpr": 0.0769
+          },
+          {
+            "contamination": 0.05,
+            "val_fp": 1,
+            "val_fpr": 0.0769
+          }
+        ],
+        "binary_evaluation_normal_vs_anomaly": {
+          "precision": 0.99115,
+          "recall": 0.965517,
+          "f1_score": 0.978166,
+          "confusion_matrix": {
+            "matrix": [
+              [
+                17,
+                1
+              ],
+              [
+                4,
+                112
+              ]
+            ],
+            "tn": 17,
+            "fp": 1,
+            "fn": 4,
+            "tp": 112
+          }
+        },
+        "scenario_level_analysis": {
+          "COMBINED_OVERLOAD_AND_VOLTAGE_ANOMALY": {
+            "total_eval_rows": 37,
+            "flagged_anomalies": 37,
+            "flagged_rate_pct": 100.0,
+            "mean_decision_score": -0.060481
+          },
+          "GRADUAL_LOAD_INCREASE": {
+            "total_eval_rows": 43,
+            "flagged_anomalies": 37,
+            "flagged_rate_pct": 86.05,
+            "mean_decision_score": -0.035654
+          },
+          "NORMAL": {
+            "total_eval_rows": 18,
+            "flagged_anomalies": 1,
+            "flagged_rate_pct": 5.56,
+            "mean_decision_score": 0.092719
+          },
+          "OVERLOAD": {
+            "total_eval_rows": 43,
+            "flagged_anomalies": 43,
+            "flagged_rate_pct": 100.0,
+            "mean_decision_score": -0.066376
+          },
+          "PEAK_LOAD": {
+            "total_eval_rows": 43,
+            "flagged_anomalies": 43,
+            "flagged_rate_pct": 100.0,
+            "mean_decision_score": -0.061297
+          },
+          "VOLTAGE_ANOMALY": {
+            "total_eval_rows": 36,
+            "flagged_anomalies": 32,
+            "flagged_rate_pct": 88.89,
+            "mean_decision_score": -0.031051
+          }
+        }
+      }
+    },
+    "transformer_health": {
+      "active_in_phase4": true,
+      "metadata": {
+        "model_name": "transformer_health_dga_evidence",
+        "model_version": "1.0.0",
+        "training_status": "ABSTAINED_INSUFFICIENT_DGA_DATA",
+        "classification_justified": false,
+        "default_health_status": "INSUFFICIENT_DGA_DATA",
+        "default_diagnosis_uncertain": true,
+        "required_dga_gases": [
+          "h2_ppm",
+          "ch4_ppm",
+          "c2h4_ppm",
+          "c2h6_ppm",
+          "c2h2_ppm"
+        ],
+        "evaluated_at_utc": "2026-12-12T17:53:39.565383+00:00",
+        "notes": "Per responsible infrastructure monitoring policy, no DGA fault classifier was trained. Available open DGA datasets lack asset-aligned telemetry and/or sufficient sample size (n=25 in Mendeley), and TX-001 has no dissolved gas sensor or oil-lab measurements. Inference must abstain and return diagnosis_uncertain=true."
       }
     }
   }

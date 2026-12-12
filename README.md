@@ -135,6 +135,13 @@ Detailed documentation: `docs/ML_ARCHITECTURE.md`, `docs/MODEL_EVALUATION.md`, `
 - Preserves partial results when an individual specialist fails (`status = REQUIRES_REVIEW`).
 - Persists `investigations` and `agent_execution_logs` rows in PostgreSQL without exposing credentials.
 
+- **Kaggle-Trained Artifacts & Provenance (see `docs/KAGGLE_WORKFLOW.md`):**
+  - Phase 4 `forecasting_agent` loads the Kaggle-trained `TX-001` forecasting model (`models/forecasting/tx001_xgboost_forecaster.json`).
+  - Phase 4 `anomaly_agent` loads the Kaggle-trained Isolation Forest (`models/anomaly_detection/isolation_forest_model.joblib`).
+  - `household_xgboost_forecaster.json` is retained as an offline benchmark artifact and is not loaded by Phase 4.
+  - Transformer health uses a responsible abstention policy (`INSUFFICIENT_DGA_DATA`, `diagnosis_uncertain=true`) due to insufficient DGA data.
+  - Kaggle artifacts were serialized with `scikit-learn 1.6.1`, while the local `.venv` runs `scikit-learn 1.10.0`; cross-version compatibility is not guaranteed for future exports, so always validate new exports with `ml_engine.import_kaggle_artifacts`.
+
 ### Gemini Configuration
 
 Set in root `.env` (never commit `.env`):
