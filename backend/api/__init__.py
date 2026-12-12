@@ -1,0 +1,13 @@
+from backend.api.feeders import router as feeders_router
+from backend.api.investigations import router as investigations_router
+from backend.api.predictions import router as predictions_router
+from backend.api.telemetry import router as telemetry_router
+from backend.api.transformers import router as transformers_router
+
+__all__ = [
+    "feeders_router",
+    "investigations_router",
+    "predictions_router",
+    "telemetry_router",
+    "transformers_router",
+]

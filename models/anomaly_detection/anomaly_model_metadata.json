@@ -1,0 +1,23 @@
+{
+  "model_name": "tx001_isolation_forest",
+  "model_version": "1.0.0",
+  "algorithm": "IsolationForest",
+  "training_environment": "kaggle",
+  "kaggle_notebook": "02_isolation_forest_anomaly_detection.ipynb",
+  "scikit_learn_version": "1.6.1",
+  "asset_code": "TX-001",
+  "transformer_id": 1,
+  "rated_capacity_kva": 500.0,
+  "feature_columns": [
+    "load_kva",
+    "voltage_pu",
+    "current_a",
+    "temperature_c",
+    "frequency_hz",
+    "load_percentage",
+    "voltage_deviation_pu",
+    "frequency_deviation_hz"
+  ],
+  "chosen_contamination": 0.01,
+  "trained_at_utc": "2026-12-12T18:23:43.682885+00:00"
+}

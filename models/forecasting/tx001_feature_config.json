@@ -1,0 +1,23 @@
+{
+  "asset_code": "TX-001",
+  "transformer_id": 1,
+  "rated_capacity_kva": 500.0,
+  "feature_columns": [
+    "load_kva_lag_1",
+    "load_kva_lag_2",
+    "load_kva_lag_3",
+    "load_kva_lag_6",
+    "load_kva_diff_1",
+    "voltage_pu_lag_1",
+    "current_a_lag_1",
+    "temperature_c_lag_1",
+    "frequency_hz_lag_1",
+    "load_kva_roll_mean_3",
+    "load_kva_roll_std_3",
+    "load_kva_roll_mean_6",
+    "load_kva_roll_std_6"
+  ],
+  "target_column": "load_kva",
+  "min_history_steps": 6,
+  "data_source": "tx001_simulated_telemetry.csv (source_type=SIMULATED)"
+}

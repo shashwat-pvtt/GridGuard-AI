@@ -1,0 +1,49 @@
+{
+  "evaluated_at_utc": "2026-12-12T17:53:39.565383+00:00",
+  "classification_justified": false,
+  "recommended_status": "INSUFFICIENT_DGA_DATA",
+  "diagnosis_uncertain": true,
+  "candidate_sources_inspected": [
+    {
+      "name": "Mendeley DGA Results for 25 Transformers",
+      "url": "https://data.mendeley.com/datasets/x22y4s9fks",
+      "observed_size": "25 transformer records (19 single-mechanism faults, 6 composite faults)",
+      "limitations": [
+        "Sample size (n=25) is far too small for reliable supervised multi-class classification.",
+        "Severe class sparsity across single and composite fault categories.",
+        "No longitudinal pre-fault/post-fault telemetry linkage."
+      ],
+      "suitable_for_training": false
+    },
+    {
+      "name": "DGADB (Dissolved Gas Analysis Dataset)",
+      "url": "https://bmrayan.github.io/dgadb/",
+      "observed_format": "FinalDataSet_DGA.xlsx (H2, CH4, C2H4, C2H6, C2H2)",
+      "limitations": [
+        "Literature-compiled cross-source DGA cases without matched distribution-transformer load/temperature time-series.",
+        "GridGuard AI PostgreSQL telemetry schema contains zero dissolved gas (ppm) columns or DGA lab measurements for TX-001.",
+        "Training an offline classifier without live asset DGA inputs cannot produce grounded predictions for TX-001."
+      ],
+      "suitable_for_training": false
+    },
+    {
+      "name": "GridGuard AI PostgreSQL telemetry (TX-001)",
+      "observed_columns": [
+        "load_kva",
+        "voltage_pu",
+        "current_a",
+        "temperature_c",
+        "frequency_hz"
+      ],
+      "missing_gas_measurements": [
+        "h2_ppm",
+        "ch4_ppm",
+        "c2h4_ppm",
+        "c2h6_ppm",
+        "c2h2_ppm"
+      ],
+      "suitable_for_training": false
+    }
+  ],
+  "decision_rationale": "Per responsible infrastructure monitoring policy, no DGA fault classifier was trained. Available open DGA datasets lack asset-aligned telemetry and/or sufficient sample size (n=25 in Mendeley), and TX-001 has no dissolved gas sensor or oil-lab measurements. Inference must abstain and return diagnosis_uncertain=true."
+}

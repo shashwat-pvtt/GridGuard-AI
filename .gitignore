@@ -1,10 +1,33 @@
+# Python environment and cache
 .venv/
 __pycache__/
 *.py[cod]
-.env
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and builds
 node_modules/
 dist/
 build/
+
+# Logs
 *.log
+
+# Large raw and processed datasets
+data/raw/*
+data/processed/*
+!data/processed/tx001_simulated_telemetry.csv
+!data/processed/uci_dataset_metadata.json
+
+# Kaggle export bundles
+artifacts/kaggle_exports/*.zip
+
+# Local databases and temporary files
+*.db
+*.sqlite
+*.sqlite3

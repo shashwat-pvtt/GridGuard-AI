@@ -1,0 +1,15 @@
+{
+  "asset_code": "TX-001",
+  "transformer_id": 1,
+  "rated_capacity_kva": 500.0,
+  "feature_columns": [
+    "load_kva",
+    "voltage_pu",
+    "current_a",
+    "temperature_c",
+    "frequency_hz",
+    "load_percentage",
+    "voltage_deviation_pu",
+    "frequency_deviation_hz"
+  ]
+}

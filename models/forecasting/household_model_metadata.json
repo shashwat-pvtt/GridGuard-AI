@@ -1,0 +1,40 @@
+{
+  "model_name": "household_xgboost_forecaster",
+  "model_version": "1.0.0",
+  "algorithm": "XGBRegressor",
+  "training_environment": "kaggle",
+  "kaggle_notebook": "01_xgboost_load_forecasting.ipynb",
+  "xgboost_version": "3.4.1",
+  "scikit_learn_version": "1.6.1",
+  "feature_columns": [
+    "hour",
+    "day",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "global_active_power_lag_1",
+    "voltage_lag_1",
+    "global_active_power_lag_15",
+    "voltage_lag_15",
+    "global_active_power_lag_60",
+    "voltage_lag_60",
+    "global_active_power_lag_1440",
+    "voltage_lag_1440",
+    "global_active_power_roll_mean_15",
+    "global_active_power_roll_std_15",
+    "global_active_power_roll_mean_60",
+    "global_active_power_roll_std_60",
+    "apparent_power_lag_1",
+    "power_factor_lag_1",
+    "sub_metering_total_lag_1"
+  ],
+  "target_column": "Global_active_power",
+  "best_hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.08,
+    "subsample": 0.9,
+    "colsample_bytree": 0.9
+  },
+  "trained_at_utc": "2026-12-12T18:29:02.874289+00:00"
+}

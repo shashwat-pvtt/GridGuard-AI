@@ -1,0 +1,17 @@
+{
+  "model_name": "transformer_health_dga_evidence",
+  "model_version": "1.0.0",
+  "training_status": "ABSTAINED_INSUFFICIENT_DGA_DATA",
+  "classification_justified": false,
+  "default_health_status": "INSUFFICIENT_DGA_DATA",
+  "default_diagnosis_uncertain": true,
+  "required_dga_gases": [
+    "h2_ppm",
+    "ch4_ppm",
+    "c2h4_ppm",
+    "c2h6_ppm",
+    "c2h2_ppm"
+  ],
+  "evaluated_at_utc": "2026-12-12T17:53:39.565383+00:00",
+  "notes": "Per responsible infrastructure monitoring policy, no DGA fault classifier was trained. Available open DGA datasets lack asset-aligned telemetry and/or sufficient sample size (n=25 in Mendeley), and TX-001 has no dissolved gas sensor or oil-lab measurements. Inference must abstain and return diagnosis_uncertain=true."
+}

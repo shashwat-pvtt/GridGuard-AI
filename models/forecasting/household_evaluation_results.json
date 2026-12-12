@@ -1,0 +1,70 @@
+{
+  "model_name": "household_xgboost_forecaster",
+  "training_environment": "kaggle",
+  "split_sizes": {
+    "train": 1434066,
+    "validation": 307300,
+    "test": 307301
+  },
+  "best_hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.08,
+    "subsample": 0.9,
+    "colsample_bytree": 0.9
+  },
+  "tuning_trials": [
+    {
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.08,
+        "subsample": 0.85,
+        "colsample_bytree": 0.9
+      },
+      "val_metrics": {
+        "mae": 0.093018,
+        "rmse": 0.243553,
+        "r2": 0.946613
+      }
+    },
+    {
+      "params": {
+        "n_estimators": 250,
+        "max_depth": 6,
+        "learning_rate": 0.05,
+        "subsample": 0.85,
+        "colsample_bytree": 0.9
+      },
+      "val_metrics": {
+        "mae": 0.091593,
+        "rmse": 0.240222,
+        "r2": 0.948064
+      }
+    },
+    {
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 6,
+        "learning_rate": 0.08,
+        "subsample": 0.9,
+        "colsample_bytree": 0.9
+      },
+      "val_metrics": {
+        "mae": 0.092507,
+        "rmse": 0.239723,
+        "r2": 0.948279
+      }
+    }
+  ],
+  "baseline_persistence_test_metrics": {
+    "mae": 0.072135,
+    "rmse": 0.220903,
+    "r2": 0.934286
+  },
+  "xgboost_test_metrics": {
+    "mae": 0.079041,
+    "rmse": 0.207284,
+    "r2": 0.942139
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "contamination": 0.01,
+  "decision_function_cutoff": 0.0,
+  "convention": "decision_function(X) < 0 indicates statistical anomaly (predict == -1)."
+}
