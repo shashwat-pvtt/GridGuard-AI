@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError, IntegrityError, SQLAlchemyError
 
 from backend.api import (
+    agents_router,
     feeders_router,
     investigations_router,
     predictions_router,
@@ -48,6 +49,10 @@ OPENAPI_TAGS = [
     {
         "name": "Agent Execution Logs",
         "description": "Audit logs of diagnostic agent tool calls and execution steps.",
+    },
+    {
+        "name": "Multi-Agent Intelligence",
+        "description": "Phase 4 LangGraph & Gemini multi-agent transformer investigation endpoints.",
     },
 ]
 
@@ -173,3 +178,4 @@ app.include_router(transformers_router)
 app.include_router(telemetry_router)
 app.include_router(predictions_router)
 app.include_router(investigations_router)
+app.include_router(agents_router)

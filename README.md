@@ -11,27 +11,31 @@ Monitor electricity grid infrastructure, forecast demand, detect anomalies, inve
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2.x, Pydantic v2, Alembic, Uvicorn
 - **Data Engineering:** Pandas, NumPy
 - **Machine Learning:** Scikit-learn, XGBoost, Joblib, Matplotlib
+- **Multi-Agent Intelligence:** LangGraph, LangChain Google GenAI (Gemini API)
 - **Database:** PostgreSQL (`gridguard_db`, port `5433`, user `gridguard_app`)
 - **Testing:** Pytest
-- **Planned Modules (Phases 4+):** React, LangGraph, Gemini API, MCP
+- **Planned Modules (Phases 5+):** React, MCP
 
 ## Project Status
 
 - **Phase 1:** Backend API layer (schemas, CRUD services, REST routers, error handling, and Pytest suite) is complete.
 - **Phase 2:** Data engineering pipeline (UCI dataset acquisition, leakage-safe preprocessing/features, deterministic `TX-001` simulator, validation, and PostgreSQL batch ingestion) is complete.
 - **Phase 3:** ML intelligence layer (XGBoost load forecasting, Isolation Forest electrical anomaly detection, responsible DGA health abstention, evaluation plots/reports, and `GridGuardPredictionService`) is complete.
+- **Phase 4:** Multi-agent intelligence layer (LangGraph orchestrator, specialist agents, Gemini reasoning with deterministic safety rules, observability logs, and `/api/v1/agents` endpoints) is complete.
 
 ## Core Modules
 
 - `backend/database/` — SQLAlchemy 2.x models and session management (`get_db`, `test_connection`)
 - `backend/schemas/` — Pydantic v2 request/response validation schemas with JSONB safety checks
 - `backend/services/` — Reusable database CRUD services and domain exceptions
+- `backend/tools/` — Domain tools wrapping PostgreSQL services and `ml_engine` inference
+- `backend/agents/` — LangGraph workflow orchestrator, Gemini LLM config, and specialist agents
 - `backend/api/` — Modular FastAPI routers with OpenAPI tags and pagination
 - `data_engine/` — Dataset acquisition, preprocessing, feature engineering, telemetry simulator, validator, and PostgreSQL ingestion CLI
 - `ml_engine/` — Forecasting (`XGBRegressor`), anomaly detection (`IsolationForest`), DGA health-evidence handler, evaluation utilities, and `GridGuardPredictionService`
 - `models/` — Saved model artifacts, scalers, feature configs, metadata, and evaluation reports
-- `notebooks/kaggle_experiments/` — Kaggle/local experimentation notebook
-- `tests/` — Pytest suite covering Phase 1 API, Phase 2 data pipeline, and Phase 3 ML training/inference
+- `notebooks/kaggle_experiments/` — Kaggle/local experimentation notebooks
+- `tests/` — Pytest suite covering Phase 1 API, Phase 2 data pipeline, Phase 3 ML training/inference, and Phase 4 multi-agent orchestration
 
 ## Backend Setup
 
@@ -112,6 +116,75 @@ Detailed documentation: `docs/ML_ARCHITECTURE.md`, `docs/MODEL_EVALUATION.md`, `
 
 # Run unified inference on live PostgreSQL TX-001 telemetry
 .\.venv\Scripts\python.exe -c "import json; from ml_engine.prediction_service import GridGuardPredictionService; print(json.dumps(GridGuardPredictionService().predict_for_asset_from_db(), indent=2))"
+```
+
+## Phase 4 Multi-Agent Intelligence (LangGraph + Gemini)
+
+### Architecture & Agent Responsibilities
+
+1. **Forecasting Agent (`backend/agents/forecasting_agent.py`):** Retrieves transformer context, invokes `TransformerLoadForecaster`, computes loading percentage and overload flags, and surfaces saved evaluation limitations (noting `tx001_xgboost_forecaster` underperformed persistence on the 288-row synthetic test set).
+2. **Anomaly Detection Agent (`backend/agents/anomaly_agent.py`):** Invokes `ElectricalAnomalyDetector`, separates `IsolationForest` statistical outlier findings from deterministic threshold rules (`OVERLOAD`, `UNDERVOLTAGE`, etc.), and explains findings using Gemini with deterministic fallback.
+3. **Transformer Health Agent (`backend/agents/health_agent.py`):** Invokes `TransformerHealthAssessor`, inspects DGA oil availability, and reports `INSUFFICIENT_DGA_DATA` (`diagnosis_uncertain=true`) whenever DGA readings are absent.
+4. **Investigation Agent (`backend/agents/investigation_agent.py`):** Computes deterministic risk priority (`LOW`, `NORMAL`, `MEDIUM`, `HIGH`, `CRITICAL`), correlates specialist evidence using Gemini (or deterministic fallback), enumerates missing evidence, and emits strictly non-autonomous human inspection actions.
+
+### LangGraph Workflow (`backend/agents/orchestrator.py`)
+
+`START -> validate_input -> plan_investigation -> [conditional: forecasting_agent, anomaly_agent, transformer_health_agent] -> aggregate_evidence -> investigation_agent -> generate_structured_report -> END`
+
+- Conditionally routes only the specialist agents required by the operator query (logging others as `SKIPPED`).
+- Preserves partial results when an individual specialist fails (`status = REQUIRES_REVIEW`).
+- Persists `investigations` and `agent_execution_logs` rows in PostgreSQL without exposing credentials.
+
+### Gemini Configuration
+
+Set in root `.env` (never commit `.env`):
+```env
+GEMINI_API_KEY=<your-gemini-api-key>
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+### Multi-Agent API Endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/agents/health` | Gemini config, LangGraph, ML artifact, and DB readiness check |
+| `POST` | `/api/v1/agents/investigate` | Execute LangGraph investigation and persist report + execution logs |
+| `GET` | `/api/v1/agents/investigations/{investigation_id}` | Retrieve persisted structured investigation report and logs |
+
+**Example Request (`POST /api/v1/agents/investigate`):**
+```json
+{
+  "asset_code": "TX-001",
+  "query": "Investigate overload risk, voltage anomalies, and health evidence for TX-001.",
+  "history_limit": 24
+}
+```
+
+**Example Response (abbreviated):**
+```json
+{
+  "investigation_id": 1,
+  "transformer_id": 1,
+  "asset_code": "TX-001",
+  "risk_priority": "CRITICAL",
+  "diagnosis_uncertain": true,
+  "forecasting_findings": {
+    "status": "SUCCESS",
+    "predicted_load_kva": 500.459,
+    "rated_capacity_kva": 500.0,
+    "loading_percentage": 100.09,
+    "overload_predicted": true
+  },
+  "anomaly_findings": {
+    "status": "SUCCESS",
+    "anomaly_detected": true,
+    "deterministic_rule_conditions": ["OVERLOAD", "UNDERVOLTAGE"]
+  },
+  "transformer_health_findings": {
+    "status": "INSUFFICIENT_DGA_DATA",
+    "diagnosis_uncertain": true
+  }
+}
 ```
 
 ## API Endpoints
