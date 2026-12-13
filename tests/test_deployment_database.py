@@ -235,11 +235,20 @@ def test_database_managed_ssl_and_pooling_configuration(monkeypatch: pytest.Monk
     assert build_connect_args("postgresql://u:p@ep-cool-host.neon.tech:5432/gridguard") == {
         "sslmode": "require"
     }
+    assert build_connect_args(
+        "postgresql+psycopg://u:p@ep-cool-host-pooler.ap-southeast-1.aws.neon.tech/neondb"
+    ) == {"sslmode": "require"}
     assert build_connect_args("postgresql://u:p@db.projectref.supabase.co:5432/postgres") == {
         "sslmode": "require"
     }
 
-    # Explicit sslmode in URL takes precedence
+    # Explicit sslmode in Neon URL (including channel_binding=require) takes precedence
+    assert (
+        build_connect_args(
+            "postgresql://u:p@ep-cool-host-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+        )
+        == {}
+    )
     assert (
         build_connect_args(
             "postgresql://u:p@ep-cool-host.neon.tech:5432/gridguard?sslmode=verify-full"

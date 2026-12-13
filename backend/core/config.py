@@ -243,6 +243,7 @@ def redact_secrets(text: object) -> str:
     redacted = str(text)
     secret_env_vars = (
         "DATABASE_URL",
+        "ALEMBIC_DATABASE_URL",
         "GEMINI_API_KEY",
         "WELLKNOWN_API_KEY",
         "SANDCOVERY_API_KEY",
