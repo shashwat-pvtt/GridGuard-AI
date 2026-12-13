@@ -231,27 +231,34 @@ def test_database_managed_ssl_and_pooling_configuration(monkeypatch: pytest.Monk
     assert local_kwargs["pool_timeout"] == 25
     assert "connect_args" not in local_kwargs
 
-    # Neon & Supabase hosts automatically enforce sslmode=require if not specified
-    assert build_connect_args("postgresql://u:p@ep-cool-host.neon.tech:5432/gridguard") == {
-        "sslmode": "require"
-    }
-    assert build_connect_args(
-        "postgresql+psycopg://u:p@ep-cool-host-pooler.ap-southeast-1.aws.neon.tech/neondb"
-    ) == {"sslmode": "require"}
-    assert build_connect_args("postgresql://u:p@db.projectref.supabase.co:5432/postgres") == {
-        "sslmode": "require"
-    }
+    # Neon & Supabase hosts automatically enforce sslmode=require and keepalives/timeouts
+    neon_direct_args = build_connect_args("postgresql://u:p@ep-cool-host.neon.tech:5432/gridguard")
+    assert neon_direct_args["sslmode"] == "require"
+    assert neon_direct_args["connect_timeout"] == 15
+    assert neon_direct_args["keepalives"] == 1
+    assert "prepare_threshold" not in neon_direct_args
 
-    # Explicit sslmode in Neon URL (including channel_binding=require) takes precedence
-    assert (
-        build_connect_args(
-            "postgresql://u:p@ep-cool-host-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-        )
-        == {}
+    # Neon pooler disables psycopg3 server-side prepared statements
+    neon_pooler_args = build_connect_args(
+        "postgresql+psycopg://u:p@ep-cool-host-pooler.ap-southeast-1.aws.neon.tech/neondb"
     )
-    assert (
-        build_connect_args(
-            "postgresql://u:p@ep-cool-host.neon.tech:5432/gridguard?sslmode=verify-full"
-        )
-        == {}
+    assert neon_pooler_args["sslmode"] == "require"
+    assert neon_pooler_args["prepare_threshold"] is None
+
+    supabase_args = build_connect_args("postgresql://u:p@db.projectref.supabase.co:5432/postgres")
+    assert supabase_args["sslmode"] == "require"
+    assert supabase_args["connect_timeout"] == 15
+
+    # Explicit sslmode in Neon URL (including channel_binding=require) is preserved without overriding sslmode
+    neon_explicit_pooler = build_connect_args(
+        "postgresql://u:p@ep-cool-host-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
     )
+    assert "sslmode" not in neon_explicit_pooler
+    assert neon_explicit_pooler["prepare_threshold"] is None
+    assert neon_explicit_pooler["keepalives"] == 1
+
+    neon_verify_full = build_connect_args(
+        "postgresql://u:p@ep-cool-host.neon.tech:5432/gridguard?sslmode=verify-full"
+    )
+    assert "sslmode" not in neon_verify_full
+    assert neon_verify_full["connect_timeout"] == 15

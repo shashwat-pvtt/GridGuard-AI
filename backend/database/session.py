@@ -26,23 +26,33 @@ def build_connect_args(
     *,
     ssl_mode: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Resolve driver connect_args with managed PostgreSQL (Neon/Supabase) SSL support."""
+    """Resolve driver connect_args with managed PostgreSQL (Neon/Supabase) SSL and pooling support."""
     settings = get_settings()
     resolved_ssl_mode = ssl_mode if ssl_mode is not None else settings.db_ssl_mode
 
     parsed = urlparse(database_url)
     query_params = parse_qs(parsed.query)
-    if "sslmode" in query_params:
-        return {}
-
-    if resolved_ssl_mode:
-        return {"sslmode": resolved_ssl_mode}
-
     hostname = (parsed.hostname or "").lower()
-    if any(hostname.endswith(suffix) for suffix in _MANAGED_SSL_HOST_SUFFIXES):
-        return {"sslmode": "require"}
+    is_managed_cloud = any(hostname.endswith(suffix) for suffix in _MANAGED_SSL_HOST_SUFFIXES)
 
-    return {}
+    connect_args: dict[str, Any] = {}
+    if "sslmode" not in query_params:
+        if resolved_ssl_mode:
+            connect_args["sslmode"] = resolved_ssl_mode
+        elif is_managed_cloud:
+            connect_args["sslmode"] = "require"
+
+    if is_managed_cloud:
+        connect_args["connect_timeout"] = 15
+        connect_args["keepalives"] = 1
+        connect_args["keepalives_idle"] = 30
+        connect_args["keepalives_interval"] = 10
+        connect_args["keepalives_count"] = 5
+        if "-pooler" in hostname:
+            # PgBouncer transaction pooling on Neon conflicts with psycopg3 implicit prepared statements.
+            connect_args["prepare_threshold"] = None
+
+    return connect_args
 
 
 def build_engine_kwargs(
