@@ -1,11 +1,16 @@
 from fastapi import APIRouter, Depends, Path, status
 from sqlalchemy.orm import Session
 
+from backend.core.security import require_admin
 from backend.database.session import get_db
 from backend.schemas.prediction import ModelPredictionCreate, ModelPredictionResponse
 from backend.services import prediction_service
 
-router = APIRouter(prefix="/api/predictions", tags=["Model Predictions"])
+router = APIRouter(
+    prefix="/api/predictions",
+    tags=["Model Predictions"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 @router.post(

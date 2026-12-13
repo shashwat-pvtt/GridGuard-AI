@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 class LLMUnavailableError(RuntimeError):
@@ -39,21 +39,16 @@ def get_gemini_config() -> GeminiConfig:
 
 def sanitize_error_text(error: Exception) -> str:
     """Sanitize exception text so no API key or secret material is leaked."""
+    from backend.core.config import redact_secrets
+
     load_dotenv()
-    text = f"{type(error).__name__}: {error}"
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if api_key and api_key in text:
-        text = text.replace(api_key, "[REDACTED]")
-    db_url = os.getenv("DATABASE_URL", "").strip()
-    if db_url and db_url in text:
-        text = text.replace(db_url, "[REDACTED_DB_URL]")
-    return text
+    return redact_secrets(f"{type(error).__name__}: {error}")
 
 
 def create_gemini_llm(
     *,
     model_name: Optional[str] = None,
-    temperature: float = 0.1,
+    temperature: Optional[float] = None,
 ) -> Any:
     """Instantiate ChatGoogleGenerativeAI using GEMINI_API_KEY from .env."""
     load_dotenv()
@@ -69,12 +64,17 @@ def create_gemini_llm(
         ) from exc
 
     cfg = get_gemini_config()
-    selected_model = model_name or cfg.model_name
-    return ChatGoogleGenerativeAI(
-        model=selected_model,
-        google_api_key=api_key,
-        temperature=temperature,
-    )
+    selected_model = (model_name or cfg.model_name).strip() or DEFAULT_GEMINI_MODEL
+    llm_kwargs: dict[str, Any] = {
+        "model": selected_model,
+        "google_api_key": api_key,
+    }
+    if temperature is not None:
+        llm_kwargs["temperature"] = temperature
+    elif not selected_model.startswith("gemini-3."):
+        llm_kwargs["temperature"] = cfg.temperature
+
+    return ChatGoogleGenerativeAI(**llm_kwargs)
 
 
 def invoke_gemini_text(

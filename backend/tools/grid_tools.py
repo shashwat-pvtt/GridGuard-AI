@@ -8,11 +8,10 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.core.model_registry import ML_MODEL_REGISTRY
 from backend.database.models import Transformer
 from backend.services import feeder_service, telemetry_service, transformer_service
-from ml_engine.anomaly_detection.predict import ElectricalAnomalyDetector
 from ml_engine.config import ANOMALY_MODELS_DIR, FORECASTING_MODELS_DIR, HEALTH_MODELS_DIR
-from ml_engine.forecasting.predict import TransformerLoadForecaster
 from ml_engine.transformer_health.predict import TransformerHealthAssessor
 
 
@@ -126,8 +125,8 @@ def run_forecasting_tool(
     rated_capacity_kva: float,
     models_dir: Path = FORECASTING_MODELS_DIR,
 ) -> dict[str, Any]:
-    """Run saved XGBoost forecasting model and return prediction + evaluation context."""
-    forecaster = TransformerLoadForecaster(models_dir=models_dir)
+    """Run cached XGBoost forecasting model and return prediction + evaluation context."""
+    forecaster = ML_MODEL_REGISTRY.get_forecaster(models_dir=models_dir)
     prediction = forecaster.predict_next_load(
         telemetry_df,
         rated_capacity_kva=rated_capacity_kva,
@@ -145,13 +144,13 @@ def run_anomaly_tool(
     rated_capacity_kva: float,
     models_dir: Path = ANOMALY_MODELS_DIR,
 ) -> dict[str, Any]:
-    """Run saved Isolation Forest detector on the latest telemetry observation."""
+    """Run cached Isolation Forest detector on the latest telemetry observation."""
     if len(telemetry_df) == 0:
         raise ValueError("No telemetry records available for anomaly detection.")
 
     ordered = telemetry_df.sort_values("recorded_at", kind="mergesort").reset_index(drop=True)
     latest_row = ordered.iloc[-1]
-    detector = ElectricalAnomalyDetector(models_dir=models_dir)
+    detector = ML_MODEL_REGISTRY.get_anomaly_detector(models_dir=models_dir)
     result = detector.detect(ordered.iloc[[-1]], rated_capacity_kva=rated_capacity_kva)
 
     snapshot = {

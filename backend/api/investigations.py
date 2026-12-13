@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
+from backend.core.security import require_admin
 from backend.database.session import get_db
 from backend.schemas.agent_log import (
     AgentExecutionLogResponse,
@@ -20,7 +21,11 @@ from backend.schemas.investigation import (
 )
 from backend.services import agent_log_service, investigation_service
 
-router = APIRouter(prefix="/api/investigations", tags=["Investigations"])
+router = APIRouter(
+    prefix="/api/investigations",
+    tags=["Investigations"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 @router.get(

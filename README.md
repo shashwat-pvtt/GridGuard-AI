@@ -12,9 +12,10 @@ Monitor electricity grid infrastructure, forecast demand, detect anomalies, inve
 - **Data Engineering:** Pandas, NumPy
 - **Machine Learning:** Scikit-learn, XGBoost, Joblib, Matplotlib
 - **Multi-Agent Intelligence:** LangGraph, LangChain Google GenAI (Gemini API)
+- **External Service Discovery:** Wellknown API v1 (`httpx` async client + zero-trust `ToolRegistry`)
 - **Database:** PostgreSQL (`gridguard_db`, port `5433`, user `gridguard_app`)
 - **Testing:** Pytest
-- **Planned Modules (Phases 5+):** React, MCP
+- **Planned Modules (Phases 5B+):** Sandcovery Ephemeral Sandbox Execution, React Operator Dashboard
 
 ## Project Status
 
@@ -22,6 +23,7 @@ Monitor electricity grid infrastructure, forecast demand, detect anomalies, inve
 - **Phase 2:** Data engineering pipeline (UCI dataset acquisition, leakage-safe preprocessing/features, deterministic `TX-001` simulator, validation, and PostgreSQL batch ingestion) is complete.
 - **Phase 3:** ML intelligence layer (XGBoost load forecasting, Isolation Forest electrical anomaly detection, responsible DGA health abstention, evaluation plots/reports, and `GridGuardPredictionService`) is complete.
 - **Phase 4:** Multi-agent intelligence layer (LangGraph orchestrator, specialist agents, Gemini reasoning with deterministic safety rules, observability logs, and `/api/v1/agents` endpoints) is complete.
+- **Phase 5A:** Wellknown external service discovery (`backend/integrations/wellknown_client.py`, `discovery_service.py`, zero-trust `tool_registry.py`, `/api/v1/discovery/*` endpoints) and Sandcovery readiness audit are complete.
 
 ## Core Modules
 
@@ -193,6 +195,18 @@ GEMINI_MODEL=gemini-2.5-flash
   }
 }
 ```
+
+## Phase 5A External Service Discovery (Wellknown)
+
+Detailed documentation and Sandcovery Phase 5B readiness audit: `docs/WELLKNOWN_AND_SANDCOVERY.md`.
+
+- **Wellknown Discovery Role:** Queries Wellknown API v1 (`/search`, `/resolve`, `/stats`) to discover external agents, MCP servers, and tools while separating publisher `declared`, taxonomy `derived`, and probe `observed` metadata.
+- **Zero-Trust Approval (`backend/services/tool_registry.py`):** Discovered tools are never automatically trusted or executed (`UNTRUSTED_DISCOVERY_ONLY`, `executable_permitted=false`). Execution requires explicit allowlisting, human approval (`human_approved_by`), HTTPS endpoint validation, and passes a hard safety block prohibiting physical grid equipment control.
+- **Environment Variables:** Set `WELLKNOWN_API_KEY` (optional for reads; increases limit from 30 to 120 req/min) and `WELLKNOWN_BASE_URL=https://wellknown.network/api/v1` in `.env` (see `.env.example`).
+- **Endpoints:**
+  - `GET /api/v1/discovery/search`
+  - `POST /api/v1/discovery/resolve`
+  - `GET /api/v1/discovery/health`
 
 ## API Endpoints
 

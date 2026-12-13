@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
+from backend.core.security import require_admin
 from backend.database.session import get_db
 from backend.schemas.common import PaginatedResponse
 from backend.schemas.feeder import (
@@ -13,7 +14,11 @@ from backend.schemas.feeder import (
 )
 from backend.services import feeder_service
 
-router = APIRouter(prefix="/api/feeders", tags=["Feeders"])
+router = APIRouter(
+    prefix="/api/feeders",
+    tags=["Feeders"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 @router.get(

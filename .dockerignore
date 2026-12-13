@@ -1,0 +1,39 @@
+# Version control and IDE metadata
+.git
+.gitignore
+.vscode
+.idea
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+
+# Python local virtualenvs and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Frontend workspace (built separately via frontend/Dockerfile)
+frontend/
+node_modules/
+dist/
+build/
+
+# Raw/processed datasets, notebooks, Kaggle bundles, docs, and tests
+data/
+notebooks/
+artifacts/
+docs/
+tests/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+test_sandcovery_sandbox.py
+README.md

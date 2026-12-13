@@ -7,6 +7,7 @@ from backend.agents.orchestrator import (
     get_persisted_agent_investigation,
     run_multi_agent_investigation,
 )
+from backend.core.security import AuthenticatedAdmin, require_admin
 from backend.database.session import get_db, test_connection
 from backend.schemas.agent_investigation import (
     AgentHealthResponse,
@@ -63,6 +64,7 @@ def agents_health() -> AgentHealthResponse:
 def investigate_transformer(
     payload: AgentInvestigateRequest,
     db: Session = Depends(get_db),
+    _admin: AuthenticatedAdmin = Depends(require_admin),
 ) -> StructuredInvestigationReport:
     return run_multi_agent_investigation(db, payload)
 
@@ -76,5 +78,6 @@ def investigate_transformer(
 def get_agent_investigation(
     investigation_id: int = Path(..., gt=0, description="Unique investigation ID."),
     db: Session = Depends(get_db),
+    _admin: AuthenticatedAdmin = Depends(require_admin),
 ) -> StructuredInvestigationReport:
     return get_persisted_agent_investigation(db, investigation_id)

@@ -9,6 +9,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!.env.docker.example
 
 # Frontend dependencies and builds
 node_modules/
@@ -31,3 +32,4 @@ artifacts/kaggle_exports/*.zip
 *.db
 *.sqlite
 *.sqlite3
+*.tsbuildinfo

@@ -4,7 +4,9 @@ from backend.services.agent_log_service import (
     get_log_by_id,
     list_logs_for_investigation,
 )
+from backend.services.discovery_service import DiscoveryService
 from backend.services.exceptions import InvalidOperationError, ResourceNotFoundError
+from backend.services.tool_registry import ApprovedToolEntry, ToolRegistry
 from backend.services.feeder_service import (
     create_feeder,
     delete_feeder,
@@ -40,8 +42,11 @@ from backend.services.transformer_service import (
 )
 
 __all__ = [
+    "ApprovedToolEntry",
+    "DiscoveryService",
     "InvalidOperationError",
     "ResourceNotFoundError",
+    "ToolRegistry",
     "create_agent_log",
     "create_feeder",
     "create_investigation",

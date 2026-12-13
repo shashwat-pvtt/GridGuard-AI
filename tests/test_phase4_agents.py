@@ -70,17 +70,46 @@ class _FakeGeminiLLM:
 
 
 def test_gemini_configuration_and_secret_sanitization(monkeypatch):
+    from backend.core.config import get_settings
+
+    # Default model is gemini-3.5-flash-lite when GEMINI_MODEL is unset or blank
     monkeypatch.setenv("GEMINI_API_KEY", "fake-secret-key-xyz-123")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    default_cfg = llm_module.get_gemini_config()
+    assert default_cfg.configured is True
+    assert default_cfg.model_name == "gemini-3.5-flash-lite"
+    app_settings = get_settings()
+    assert app_settings.gemini_model == "gemini-3.5-flash-lite"
+    assert app_settings.gemini_configured is True
+
+    # Configurable via GEMINI_MODEL environment variable
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash")
     cfg = llm_module.get_gemini_config()
     assert cfg.configured is True
-    assert cfg.model_name == "gemini-2.5-flash"
+    assert cfg.model_name == "gemini-3.5-flash"
+    assert get_settings().gemini_model == "gemini-3.5-flash"
 
     sanitized = llm_module.sanitize_error_text(
-        RuntimeError("Auth error with fake-secret-key-xyz-123")
+        RuntimeError("404 NOT_FOUND error with fake-secret-key-xyz-123")
     )
     assert "fake-secret-key-xyz-123" not in sanitized
     assert "[REDACTED]" in sanitized
+
+    # API invocation failures (e.g., 404 model unavailable) sanitize secrets cleanly
+    class _Failing404LLM:
+        model = "gemini-3.5-flash-lite"
+
+        def invoke(self, messages):
+            raise RuntimeError("404 NOT_FOUND for key=fake-secret-key-xyz-123")
+
+    with pytest.raises(llm_module.LLMUnavailableError) as exc_info:
+        llm_module.invoke_gemini_text(
+            system_prompt="System",
+            user_prompt="Hello",
+            llm=_Failing404LLM(),
+        )
+    assert "fake-secret-key-xyz-123" not in str(exc_info.value)
+    assert "[REDACTED]" in str(exc_info.value)
 
     monkeypatch.setenv("GEMINI_API_KEY", "")
     cfg_missing = llm_module.get_gemini_config()

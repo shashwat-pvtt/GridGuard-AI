@@ -1,20 +1,102 @@
-
 import os
+from typing import Any, Optional
+from urllib.parse import parse_qs, urlparse
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+from backend.core.config import extract_database_name, get_settings
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+_MANAGED_SSL_HOST_SUFFIXES = (".neon.tech", ".supabase.co", ".supabase.com")
 
-if not DATABASE_URL:
+
+def normalize_database_url(raw_url: str) -> str:
+    """Normalize PostgreSQL URL scheme for SQLAlchemy 2.x compatibility."""
+    cleaned = raw_url.strip()
+    if cleaned.startswith("postgres://"):
+        return "postgresql://" + cleaned[len("postgres://") :]
+    return cleaned
+
+
+def build_connect_args(
+    database_url: str,
+    *,
+    ssl_mode: Optional[str] = None,
+) -> dict[str, Any]:
+    """Resolve driver connect_args with managed PostgreSQL (Neon/Supabase) SSL support."""
+    settings = get_settings()
+    resolved_ssl_mode = ssl_mode if ssl_mode is not None else settings.db_ssl_mode
+
+    parsed = urlparse(database_url)
+    query_params = parse_qs(parsed.query)
+    if "sslmode" in query_params:
+        return {}
+
+    if resolved_ssl_mode:
+        return {"sslmode": resolved_ssl_mode}
+
+    hostname = (parsed.hostname or "").lower()
+    if any(hostname.endswith(suffix) for suffix in _MANAGED_SSL_HOST_SUFFIXES):
+        return {"sslmode": "require"}
+
+    return {}
+
+
+def build_engine_kwargs(
+    database_url: str,
+    *,
+    pool_size: Optional[int] = None,
+    max_overflow: Optional[int] = None,
+    pool_recycle: Optional[int] = None,
+    pool_timeout: Optional[int] = None,
+    ssl_mode: Optional[str] = None,
+) -> dict[str, Any]:
+    """Build SQLAlchemy create_engine options with pooling and optional managed SSL."""
+    settings = get_settings()
+    resolved_pool_size = pool_size if pool_size is not None else settings.db_pool_size
+    resolved_max_overflow = (
+        max_overflow if max_overflow is not None else settings.db_max_overflow
+    )
+    resolved_pool_recycle = (
+        pool_recycle if pool_recycle is not None else settings.db_pool_recycle
+    )
+    resolved_pool_timeout = (
+        pool_timeout if pool_timeout is not None else settings.db_pool_timeout
+    )
+
+    kwargs: dict[str, Any] = {
+        "pool_pre_ping": True,
+        "pool_size": resolved_pool_size,
+        "max_overflow": resolved_max_overflow,
+        "pool_recycle": resolved_pool_recycle,
+        "pool_timeout": resolved_pool_timeout,
+    }
+
+    connect_args = build_connect_args(database_url, ssl_mode=ssl_mode)
+    if connect_args:
+        kwargs["connect_args"] = connect_args
+
+    return kwargs
+
+
+_RAW_DATABASE_URL = os.getenv("DATABASE_URL")
+if not _RAW_DATABASE_URL:
     raise RuntimeError("DATABASE_URL is missing from .env")
+
+DATABASE_URL = normalize_database_url(_RAW_DATABASE_URL)
+
+
+def get_configured_database_name() -> str:
+    """Return the configured PostgreSQL database name without exposing credentials."""
+    return extract_database_name(os.getenv("DATABASE_URL") or DATABASE_URL)
+
 
 engine = create_engine(
     DATABASE_URL,
-    pool_pre_ping=True,
+    **build_engine_kwargs(DATABASE_URL),
 )
 
 SessionLocal = sessionmaker(

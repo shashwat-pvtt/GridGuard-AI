@@ -4,6 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
+from backend.core.security import require_admin
 from backend.database.session import get_db
 from backend.schemas.common import PaginatedResponse
 from backend.schemas.prediction import (
@@ -28,7 +29,11 @@ from backend.services import (
     transformer_service,
 )
 
-router = APIRouter(prefix="/api/transformers", tags=["Transformers"])
+router = APIRouter(
+    prefix="/api/transformers",
+    tags=["Transformers"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 @router.get(

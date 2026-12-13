@@ -13,7 +13,23 @@ from backend.schemas.agent_log import (
     ExecutionStatus,
     InvestigationLogCreate,
 )
+from backend.schemas.auth import (
+    AdminUserResponse,
+    LoginRequest,
+    LogoutResponse,
+    TokenResponse,
+)
 from backend.schemas.common import ErrorResponse, PaginatedResponse
+from backend.schemas.discovery import (
+    ApprovalStatus,
+    DiscoveryHealthResponse,
+    DiscoveryResolveRequest,
+    DiscoveryResolveResponse,
+    DiscoverySearchResponse,
+    NormalizedDiscoveredService,
+    ToolApprovalDecision,
+    TrustStatus,
+)
 from backend.schemas.feeder import (
     FeederCreate,
     FeederResponse,
@@ -48,12 +64,18 @@ from backend.schemas.transformer import (
 )
 
 __all__ = [
+    "AdminUserResponse",
     "AgentExecutionLogCreate",
     "AgentExecutionLogResponse",
     "AgentExecutionTrace",
     "AgentHealthResponse",
     "AgentInvestigateRequest",
     "AnomalyAgentFindings",
+    "ApprovalStatus",
+    "DiscoveryHealthResponse",
+    "DiscoveryResolveRequest",
+    "DiscoveryResolveResponse",
+    "DiscoverySearchResponse",
     "ErrorResponse",
     "ExecutionStatus",
     "FeederCreate",
@@ -67,14 +89,19 @@ __all__ = [
     "InvestigationResponse",
     "InvestigationStatus",
     "InvestigationUpdate",
+    "LoginRequest",
+    "LogoutResponse",
     "ModelPredictionCreate",
     "ModelPredictionResponse",
+    "NormalizedDiscoveredService",
     "PaginatedResponse",
     "PredictionType",
     "StructuredInvestigationReport",
     "TelemetryCreate",
     "TelemetryResponse",
     "TelemetrySourceType",
+    "TokenResponse",
+    "ToolApprovalDecision",
     "TransformerCreate",
     "TransformerHealthAgentFindings",
     "TransformerPredictionCreate",
@@ -83,4 +110,5 @@ __all__ = [
     "TransformerTelemetryCreate",
     "TransformerUpdate",
     "TriggerType",
+    "TrustStatus",
 ]

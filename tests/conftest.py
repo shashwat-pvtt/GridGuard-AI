@@ -7,6 +7,12 @@ import anyio
 import pytest
 from sqlalchemy.orm import Session
 
+from backend.core.config import get_settings
+from backend.core.security import (
+    LOGIN_RATE_LIMITER,
+    TOKEN_REVOCATION_STORE,
+    create_access_token,
+)
 from backend.database.session import engine, get_db
 from backend.main import app
 
@@ -30,8 +36,14 @@ class ASGIResponse:
 class ASGITestClient:
     """Lightweight in-process ASGI client that executes FastAPI without external HTTP deps."""
 
-    def __init__(self, asgi_app: Any) -> None:
+    def __init__(
+        self,
+        asgi_app: Any,
+        *,
+        default_headers: Optional[dict[str, str]] = None,
+    ) -> None:
         self.app = asgi_app
+        self.default_headers = dict(default_headers or {})
 
     def request(
         self,
@@ -48,11 +60,14 @@ class ASGITestClient:
             filtered = {k: v for k, v in params.items() if v is not None}
             query_string = urlencode(filtered, doseq=True).encode("ascii")
 
+        merged_headers = dict(self.default_headers)
+        if headers:
+            merged_headers.update(headers)
+
         body_bytes = b""
         req_headers: list[tuple[bytes, bytes]] = []
-        if headers:
-            for key, val in headers.items():
-                req_headers.append((key.lower().encode("latin-1"), val.encode("latin-1")))
+        for key, val in merged_headers.items():
+            req_headers.append((key.lower().encode("latin-1"), val.encode("latin-1")))
 
         if json_body is not None:
             body_bytes = json.dumps(json_body).encode("utf-8")
@@ -175,8 +190,51 @@ def db_session():
 
 
 @pytest.fixture()
-def client(db_session: Session):
-    """Provide an API test client wired to the rolled-back test DB session."""
+def admin_auth_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """Configure deterministic test admin auth environment without touching .env."""
+    username = "test-gridguard-admin"
+    password = "test-admin-password-value"
+    jwt_secret = "test-jwt-secret-key-at-least-32-characters-long"
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.setenv("JWT_SECRET_KEY", jwt_secret)
+    monkeypatch.setenv("GRIDGUARD_ADMIN_USERNAME", username)
+    monkeypatch.setenv("GRIDGUARD_ADMIN_PASSWORD", password)
+    monkeypatch.delenv("GRIDGUARD_ADMIN_PASSWORD_HASH", raising=False)
+    TOKEN_REVOCATION_STORE.clear()
+    LOGIN_RATE_LIMITER.clear()
+    yield {
+        "username": username,
+        "password": password,
+        "jwt_secret": jwt_secret,
+    }
+    TOKEN_REVOCATION_STORE.clear()
+    LOGIN_RATE_LIMITER.clear()
+
+
+@pytest.fixture()
+def client(db_session: Session, admin_auth_env: dict[str, str]):
+    """Provide an authenticated API test client wired to the rolled-back test DB session."""
+
+    def override_get_db():
+        yield db_session
+
+    token, _, _ = create_access_token(
+        subject=admin_auth_env["username"],
+        settings=get_settings(),
+    )
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        yield ASGITestClient(
+            app,
+            default_headers={"Authorization": f"Bearer {token}"},
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def unauthenticated_client(db_session: Session, admin_auth_env: dict[str, str]):
+    """Provide an unauthenticated API test client wired to the rolled-back test DB session."""
 
     def override_get_db():
         yield db_session
